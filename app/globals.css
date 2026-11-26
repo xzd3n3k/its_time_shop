@@ -1,113 +1,68 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+@font-face { font-family: 'Atkinson'; font-weight: 400; font-display: swap; src: url(/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: 'Atkinson'; font-weight: 400; font-display: swap; src: url(/fonts/atkinson-hyperlegible-next-latin-ext-400-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF; }
+@font-face { font-family: 'Atkinson'; font-weight: 600; font-display: swap; src: url(/fonts/atkinson-hyperlegible-next-latin-600-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: 'Atkinson'; font-weight: 600; font-display: swap; src: url(/fonts/atkinson-hyperlegible-next-latin-ext-600-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF; }
+@font-face { font-family: 'Atkinson'; font-weight: 700; font-display: swap; src: url(/fonts/atkinson-hyperlegible-next-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: 'Atkinson'; font-weight: 700; font-display: swap; src: url(/fonts/atkinson-hyperlegible-next-latin-ext-700-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF; }
+@font-face { font-family: 'Merriweather'; font-weight: 700; font-display: swap; src: url(/fonts/merriweather-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: 'Merriweather'; font-weight: 700; font-display: swap; src: url(/fonts/merriweather-latin-ext-700-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF; }
 
 @theme {
-  --color-primary: #e91e8c;
-  --color-primary-hover: #c5167a;
-  --color-secondary: #8b0048;
-  --color-accent: #ff4db8;
-  --color-dark-900: #07080f;
-  --color-dark-800: #0d0f1a;
-  --color-dark-700: #141628;
-  --color-dark-600: #1c1f35;
-  --color-dark-500: #252842;
-  --color-cream-50: #faf8f4;
-  --color-cream-100: #f2f4f8;
+  --color-cream: #F6F1E7;
+  --color-sand: #EFE6D2;
+  --color-navy: #1B2A41;
+  --color-blue: #1F4E79;
+  --color-gold: #B08D57;
+  --color-gold-light: #E9D8B4;
+  --color-red: #C93A2B;
+  --color-red-dark: #8F2519;
+  --color-muted: #55606F;
+  --color-line: #D9D0BF;
+  --color-ok: #2F5D3A;
+  --font-sans: 'Atkinson', Verdana, sans-serif;
+  --font-serif: 'Merriweather', Georgia, serif;
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-cream text-navy font-sans antialiased; font-size: 16px; line-height: 1.5; }
+  h1, h2, h3 { @apply font-serif font-bold text-navy; }
+  :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
 }
 
-html {
-  scroll-behavior: smooth;
-}
+@layer components {
+  .card { @apply rounded-md border border-line bg-white; }
 
-body {
-  font-family: var(--font-body, system-ui, sans-serif);
-  background-color: #07080f;
-  color: #f0f0f0;
-  -webkit-font-smoothing: antialiased;
-}
+  .label { @apply mb-1 block text-sm font-bold; }
+  .hint { @apply mt-1 block text-sm text-muted; }
+  .input {
+    @apply w-full rounded-md border-2 border-[#8C8573] bg-white px-3 py-2 text-navy;
+    min-height: 44px;
+  }
+  .input:focus { outline: 3px solid var(--color-gold); outline-offset: 0; }
+  textarea.input { min-height: 88px; resize: vertical; }
+  select.input { padding-right: 2rem; }
+  .check { @apply inline-flex cursor-pointer items-center gap-2 select-none; }
+  .check input { width: 20px; height: 20px; accent-color: var(--color-blue); }
 
-/* Černý text v inputech (body má světlý text kvůli dark theme) */
-input,
-textarea,
-select {
-  color: #111827;
-}
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md px-4 font-bold whitespace-nowrap no-underline transition-colors;
+    min-height: 42px;
+  }
+  .btn:disabled { @apply cursor-wait opacity-60; }
+  .btn-primary { @apply bg-blue text-white hover:bg-[#18405F]; }
+  .btn-red { @apply bg-red text-white hover:bg-[#B23224]; }
+  .btn-ghost { @apply border-2 border-line bg-white text-navy hover:border-blue; }
+  .btn-danger { @apply border-2 border-red bg-white text-red hover:bg-red hover:text-white; }
+  .btn-sm { min-height: 34px; @apply px-3 text-sm; }
+  .icon-btn {
+    @apply inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-line bg-white text-navy hover:border-blue disabled:cursor-not-allowed disabled:opacity-30;
+  }
 
-/* Tmavší placeholdery ve formulářích */
-input::placeholder,
-textarea::placeholder {
-  color: #6b7280;
-  opacity: 1;
-}
+  .pill { @apply inline-block rounded-full px-2.5 py-0.5 text-xs font-bold; }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #0d0f1a; }
-::-webkit-scrollbar-thumb { background: #e91e8c; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #c5167a; }
-
-/* Separator line */
-.gold-line {
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #e91e8c 40%, #8b0048 60%, transparent);
-  margin: 0.75rem auto;
-}
-
-/* Glass card */
-.glass-card {
-  background: rgba(233, 30, 140, 0.04);
-  border: 1px solid rgba(233, 30, 140, 0.18);
-  border-radius: 0.75rem;
-  transition: border-color 0.3s ease, background 0.3s ease;
-}
-
-.glass-card:hover {
-  border-color: rgba(233, 30, 140, 0.45);
-  background: rgba(233, 30, 140, 0.08);
-}
-
-/* Gradient text */
-.gold-gradient-text {
-  background: linear-gradient(135deg, #ff4db8, #e91e8c, #8b0048);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Primary button */
-.btn-gold {
-  background: linear-gradient(135deg, #e91e8c, #8b0048);
-  color: #ffffff;
-  font-weight: 600;
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.5rem;
-  transition: all 0.2s;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.btn-gold:hover {
-  background: linear-gradient(135deg, #ff4db8, #c5167a);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 20px rgba(233, 30, 140, 0.35);
-}
-
-.btn-dark {
-  background: transparent;
-  color: #e91e8c;
-  border: 1px solid #e91e8c;
-  font-weight: 600;
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.5rem;
-  transition: all 0.2s;
-}
-
-.btn-dark:hover {
-  background: #e91e8c;
-  color: #ffffff;
+  .flash-ok { @apply rounded-md border-2 border-ok bg-[#E8F1E4] px-4 py-3 font-bold text-[#1F3F27]; }
+  .flash-err { @apply rounded-md border-2 border-red bg-[#F9E5E2] px-4 py-3 font-bold text-[#7A2016]; }
 }

@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# It's Time – admin panel webu itstime.cz
 
-## Getting Started
+Správa obsahu webu [itstime.cz](https://www.itstime.cz) (repo `its_time`): služby a ceník, pravidla
+objednávky, kategorie, galerie, fotky na úvodu, kontakty, otevírací doba, čísla a „tři jistoty“.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router, server actions) · Tailwind CSS v4 · Supabase (Postgres + Storage) · sharp
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Jak to funguje
+
+```
+admin (Vercel) ──zápis──▶ Supabase ◀──čtení při buildu── web (Netlify, statický SvelteKit)
+      │                                                       ▲
+      └──── „Publikovat na web“ → Netlify build hook ─────────┘
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Admin zapisuje přes `service_role` klíč (jen na serveru, v server actions).
+- Web si data stáhne **při buildu** (veřejný `anon` klíč, jen čtení) a zůstává rychlý a statický.
+- Změny se na web dostanou po kliknutí na **Publikovat na web** (spustí build na Netlify, ~1–2 min).
+  Lišta nahoře hlídá, jestli jsou v databázi nepublikované změny.
+- Fotky: nahrávají se do Supabase Storage (bucket `gallery`); admin je otočí podle EXIF a vytvoří
+  WebP varianty 480/960/1600 px. Velké fotky se před odesláním zmenší už v prohlížeči.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Nasazení (jednorázově)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Supabase** – nový projekt → SQL Editor → spustit `supabase/schema.sql`, potom `supabase/seed.sql`
+   (seed = aktuální obsah webu; přegenerování: `npm run seed:generate`).
+2. **Vercel** (projekt `its-time-shop`) – Environment Variables podle `.env.example`:
+   `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`, `NETLIFY_BUILD_HOOK_URL`
+   (volitelně `SESSION_SECRET`, `NEXT_PUBLIC_SITE_URL`). Pak deploy.
+3. **Netlify** (web) – Build hooks → vytvořit hook (URL → `NETLIFY_BUILD_HOOK_URL` výše);
+   Environment variables → `SUPABASE_URL` a `SUPABASE_ANON_KEY` (anon/public klíč).
 
-## Learn More
+## Vývoj
 
-To learn more about Next.js, take a look at the following resources:
+```sh
+npm install
+cp .env.example .env.local   # vyplnit
+npm run dev                  # http://localhost:3000
+npm run typecheck
+npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Struktura
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Cesta | Obsah |
+| --- | --- |
+| `supabase/schema.sql` | Tabulky, RLS (veřejné čtení), trigger nepublikovaných změn, bucket na fotky |
+| `supabase/seed.sql` | Výchozí obsah (generuje `scripts/generate-seed.mjs` z JSON v repu webu) |
+| `lib/types.ts` | Datový model – **shodný** s `its_time/src/lib/content/types.ts` |
+| `lib/db.ts` | Supabase klient + mapování řádků (snake_case) ↔ model (camelCase) |
+| `lib/auth.ts`, `proxy.ts`, `lib/session.ts` | Přihlášení heslem, podepsaná HTTP-only cookie (14 dní) |
+| `lib/images.ts` | Zpracování fotek (sharp) a nahrání do Storage |
+| `lib/publish.ts` | Netlify build hook |
+| `app/(admin)/…` | Stránky adminu a jejich server actions |
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Pravidla objednávky (vylučuje se s, nelze s, doplněk jen k balíčku, příplatková varianta) se nastavují
+u každé služby; „vylučuje se s“ se automaticky drží oboustranně a při smazání služby se odkazy na ni
+z pravidel ostatních služeb odstraní.
